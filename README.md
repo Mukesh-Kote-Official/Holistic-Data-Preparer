@@ -64,27 +64,27 @@ This project covers:
 
 ## 1. Missing Values Analysis
 
-![Missing Values](images/01_missing_values.webp)
+![Missing Values](images/01_missing_values.png)
 
 ## 2. Imputation Error Comparison
 
-![Imputation Comparison](images/02_imputation_comparison.webp)
+![Imputation Comparison](images/02_imputation_comparison.png)
 
 ## 3. Outlier Detection Before & After
 
-![Outlier Detection](images/03_outliers_before_after.webp)
+![Outlier Detection](images/03_outliers_before_after.png)
 
 ## 4. Feature Transformation
 
-![Feature Transformation](images/04_transformations.webp)
+![Feature Transformation](images/04_transformations.png)
 
 ## 5. Feature Scaling Comparison
 
-![Feature Scaling](images/05_scaling_comparison.webp)
+![Feature Scaling](images/05_scaling_comparison.png)
 
 ## 6. Correlation Heatmap
 
-![Correlation Heatmap](images/06_correlation_heatmap.webp)
+![Correlation Heatmap](images/06_correlation_heatmap.png)
 
 ---
 
@@ -164,22 +164,21 @@ Customer_Credit_Risk/
 │
 ├── Credit_Risk_Project.ipynb
 ├── README.md
-├── requirements.txt
 │
 ├── data/
 │   ├── credit_risk_data.csv
 │   └── final_processed_data.csv
 │
-├── reports/
-│   └── data_quality_report.html
+├── data_quality_report.html
+│   
 │
 └── images/
-    ├── 01_missing_values.webp
-    ├── 02_imputation_comparison.webp
-    ├── 03_outliers_before_after.webp
-    ├── 04_transformations.webp
-    ├── 05_scaling_comparison.webp
-    └── 06_correlation_heatmap.webp
+    ├── 01_missing_values.png
+    ├── 02_imputation_comparison.png
+    ├── 03_outliers_before_after.png
+    ├── 04_transformations.png
+    ├── 05_scaling_comparison.png
+    └── 06_correlation_heatmap.png
 ```
 
 ## ⚙️ Installation
