@@ -1,8 +1,7 @@
-
 <div align="center">
 
 # 🏦 Holistic Data Preparer
-### Customer Credit Risk — Data Preprocessing & Feature Engineering
+### Customer Credit Risk: Data Preprocessing & Feature Engineering
 
 ![Python](https://img.shields.io/badge/Python-3.x-blue)
 ![Pandas](https://img.shields.io/badge/Pandas-Data_Analysis-purple)
@@ -10,216 +9,217 @@
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-orange)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-orange)
 
-**An End-to-End Data Preprocessing and Feature Engineering Project**
+**Raw customer data (3,000 × 15) → numeric, gap-free dataset (3,000 × 42)**
+
+[Overview](#-overview) • [Data](#-dataset) • [Pipeline](#-pipeline) • [Results](#-key-results) • [Visuals](#-visualizations) • [Run](#%EF%B8%8F-how-to-run) • [Roadmap](#-roadmap)
 
 </div>
 
 ---
 
-## 🎯 Project Objective
+## 🎯 Overview
 
-The main objective of this project is to prepare a Customer Credit Risk Dataset for Machine Learning.
+This project prepares a customer credit risk dataset for Machine Learning. The target is `default_flag` (0 = no default, 1 = default), a **binary classification** problem.
 
-This project covers:
+Since defaulters are the minority class, the planned evaluation metrics are **Recall, F1 and ROC-AUC**. No model is trained yet.
 
-- Data Understanding
-- Data Cleaning
-- Missing Value Imputation
-- Outlier Detection & Treatment
-- Categorical Encoding
-- Numerical Encoding
-- Feature Scaling
-- Feature Transformation
-- Feature Engineering
+## 📊 Dataset
 
-## 📊 Dataset Information
+The dataset is synthetic and intended for educational use.
 
-| Information | Details |
+| Property | Value |
 |---|---|
-| Project | Customer Credit Risk |
-| Domain | Finance |
 | Rows | 3,000 |
-| Original Columns | 15 |
-| Final Columns | 42 |
-| Target Variable | default_flag |
-| Problem Type | Binary Classification |
+| Original columns | 15 |
+| Final columns | 42 |
+| Class balance | 70.7% non-default, 29.3% default |
 
-## 🔄 Project Workflow
+**Original columns**
 
-1. Data Collection
-2. Data Understanding
-3. Data Cleaning
-4. Missing Value Handling
-5. Outlier Detection
-6. Encoding
-7. Binning
-8. Feature Scaling
-9. Feature Transformation
-10. Feature Engineering
-11. Final Dataset Preparation
+| Type | Columns |
+|---|---|
+| Identifier | `customer_id` |
+| Numeric | `age`, `annual_income`, `loan_amount`, `credit_score`, `repayment_history`, `transaction_count`, `spending_ratio` |
+| Categorical | `gender`, `region`, `education_level`, `employment_type`, `loan_purpose` |
+| Date | `join_date` |
+| Target | `default_flag` |
 
----
+**Missing values**
 
-# 📈 Project Visualizations
+| Column | Missing | % |
+|---|---:|---:|
+| `annual_income` | 227 | 7.6 |
+| `age` | 199 | 6.6 |
+| `employment_type` | 199 | 6.6 |
+| `credit_score` | 162 | 5.4 |
+| `gender` | 138 | 4.6 |
 
-## 1. Missing Values Analysis
+Dropping every incomplete row would leave only 2,175 of 3,000 rows, so values are imputed instead.
 
+## 🔄 Pipeline
+
+```mermaid
+flowchart LR
+    A[Raw CSV<br/>3000 × 15] --> B[Data<br/>understanding]
+    B --> C[Imputation]
+    C --> D[IQR capping]
+    D --> E[Date, encoding<br/>and binning]
+    E --> F[Ratios and<br/>transforms]
+    F --> G[Standard<br/>scaling]
+    G --> H[Final data<br/>3000 × 42]
+```
+
+### 1. Missing value imputation
+
+| Columns | Final method |
+|---|---|
+| `age`, `annual_income`, `loan_amount`, `credit_score` | MICE (`IterativeImputer`) with valid-range limits |
+| `gender`, `employment_type` | Most frequent value |
+| `annual_income` | Extra `income_was_missing` indicator |
+
+Also demonstrated: mean, median, KNN, random sample and complete case analysis. Mean, median, KNN and MICE are compared by hiding 15% of known incomes and measuring MAE.
+
+### 2. Outlier treatment
+
+| Column | Z-score | IQR | Percentile |
+|---|---:|---:|---:|
+| `annual_income` | 40 | 160 | 60 |
+| `loan_amount` | 40 | 205 | 60 |
+| `credit_score` | 46 | 56 | 30 |
+
+**IQR capping** (1.5 × IQR) is applied to the final data, so no rows are removed. Winsorization and Z-score trimming are shown as demos.
+
+### 3. Encoding and binning
+
+| Technique | Applied to |
+|---|---|
+| Ordinal encoding | `education_level` |
+| Label encoding | `gender` |
+| One-hot encoding | `region`, `loan_purpose`, `employment_type` |
+| Equal-width binning | `annual_income` |
+| Custom binning | `repayment_history` |
+| Quantile and K-Means binning | `transaction_count` |
+| Binarization | `credit_score` > 700 → `high_credit` |
+
+### 4. Feature engineering
+
+| Feature | Definition |
+|---|---|
+| `debt_to_income` | `loan_amount / annual_income` |
+| `avg_monthly_trans` | `transaction_count / 6` (assumes a 6-month window) |
+| `spending_to_income` | `spending_ratio / 100` (percentage as a fraction) |
+| `join_year`, `join_month`, `join_day`, `join_weekday` | Parts of `join_date` |
+
+### 5. Transformation and scaling
+
+| Feature | Skew |
+|---|---:|
+| `spending_ratio` (original) | 1.06 |
+| Square root | 0.27 |
+| Log | -0.53 |
+| Reciprocal | 3.24 |
+| `loan_amount` (after capping) | 1.04 |
+| Box-Cox | -0.02 |
+| Yeo-Johnson | -0.02 |
+
+StandardScaler, MinMaxScaler, MaxAbsScaler, RobustScaler and Normalizer are compared. **StandardScaler** is used for the final data.
+
+A `ColumnTransformer` + `Pipeline` demo also imputes, scales and one-hot encodes the raw data in one step (output: 3,000 × 22).
+
+## 🔍 Key Results
+
+Correlation with `default_flag`:
+
+| Feature | Correlation |
+|---|---:|
+| `repayment_history` | +0.316 |
+| `credit_score` | -0.307 |
+| `debt_to_income` | +0.146 |
+| `loan_amount` | +0.109 |
+| `spending_ratio` | +0.045 |
+| `annual_income` | -0.016 |
+
+- Repayment history and credit score show the strongest linear relationships with default.
+- The engineered `debt_to_income` correlates more strongly than `loan_amount` or `annual_income` alone.
+- Correlation measures linear association only. It is not proof of cause or of model importance.
+
+## 📈 Visualizations
+
+### Missing values
 ![Missing Values](images/01_missing_values.png)
 
-## 2. Imputation Error Comparison
-
+### Imputation error comparison
 ![Imputation Comparison](images/02_imputation_comparison.png)
 
-## 3. Outlier Detection Before & After
-
+### Outliers before and after
 ![Outlier Detection](images/03_outliers_before_after.png)
 
-## 4. Feature Transformation
-
+### Feature transformation
 ![Feature Transformation](images/04_transformations.png)
 
-## 5. Feature Scaling Comparison
-
+### Feature scaling
 ![Feature Scaling](images/05_scaling_comparison.png)
 
-## 6. Correlation Heatmap
-
+### Correlation heatmap
 ![Correlation Heatmap](images/06_correlation_heatmap.png)
-
----
-
-## 🛠️ Technologies Used
-
-- Python
-- NumPy
-- Pandas
-- Matplotlib
-- Seaborn
-- SciPy
-- Scikit-learn
-- Jupyter Notebook
-
-## 🧰 Techniques Used
-
-### Missing Value Imputation
-- Mean
-- Median
-- Mode
-- KNN Imputer
-- MICE
-- Random Sample Imputation
-- Missing Indicator
-
-### Outlier Handling
-- Z-Score
-- IQR
-- Percentile
-- Winsorization
-
-### Encoding
-- Label Encoding
-- Ordinal Encoding
-- One-Hot Encoding
-
-### Feature Scaling
-- StandardScaler
-- MinMaxScaler
-- MaxAbsScaler
-- RobustScaler
-- Normalizer
-
-### Transformation
-- Log Transformation
-- Square Root
-- Reciprocal
-- Box-Cox
-- Yeo-Johnson
-
-## 🧪 Feature Engineering
-
-New features created:
-
-1. Debt-to-Income Ratio
-2. Average Monthly Transactions
-3. Spending-to-Income Ratio
-4. Join Year
-5. Join Month
-6. Join Day
-7. Join Weekday
-
-**Formula:**
-
-```python
-debt_to_income = loan_amount / annual_income
-
-avg_monthly_trans = transaction_count / 6
-
-spending_to_income = spending_ratio / 100
-```
 
 ## 📁 Project Structure
 
 ```text
 Customer_Credit_Risk/
 │
-├── Credit_Risk_Project.ipynb
-├── README.md
+├── Credit_Risk_Project.ipynb          # Main notebook: poora preprocessing workflow
+├── README.md                          # Project documentation
 │
 ├── data/
-│   ├── credit_risk_data.csv
-│   └── final_processed_data.csv
+│   ├── credit_risk_data.csv           # Raw dataset (3,000 × 15)
+│   └── final_processed_data.csv       # Processed dataset (3,000 × 42)
 │
-├── data_quality_report.html
-│   
+├── data_quality_report.html           # ydata-profiling report (raw data)
 │
 └── images/
-    ├── 01_missing_values.png
-    ├── 02_imputation_comparison.png
-    ├── 03_outliers_before_after.png
-    ├── 04_transformations.png
-    ├── 05_scaling_comparison.png
-    └── 06_correlation_heatmap.png
+    ├── 01_missing_values.png          # Missing values per column
+    ├── 02_imputation_comparison.png   # Imputation error (MAE) comparison
+    ├── 03_outliers_before_after.png   # Boxplots: capping se pehle aur baad
+    ├── 04_transformations.png         # Skew: transformation se pehle aur baad
+    ├── 05_scaling_comparison.png      # Paanch scalers ka comparison
+    └── 06_correlation_heatmap.png     # Important features ka correlation
 ```
 
-## ⚙️ Installation
-
-Install required libraries:
+## ⚙️ How to Run
 
 ```bash
-pip install numpy pandas matplotlib seaborn scipy scikit-learn jupyter
+pip install numpy pandas matplotlib seaborn scipy scikit-learn jupyter ydata-profiling
+jupyter notebook Credit_Risk_Project.ipynb
 ```
 
-Run Jupyter Notebook:
+Before running:
 
-```bash
-jupyter notebook
-```
+1. In the data loading cell, set the path to `data/credit_risk_data.csv`.
+2. To export the processed data, uncomment the `final.to_csv(...)` line.
 
-## ⚠️ Important Note
+## ⚠️ Limitations
 
-This project focuses on Data Preprocessing and Feature Engineering.
+- Imputation, capping and scaling are fitted on the full dataset. For modelling, split into train and test first and fit on train only, to avoid **data leakage**.
+- The final data keeps several versions of the same feature (transforms and bins), so feature selection is needed.
+- The data is synthetic, so findings should not be used for real lending decisions.
 
-The dataset is synthetic and intended for educational purposes. A final Machine Learning model and leakage-safe evaluation pipeline are future improvements.
+## 🚀 Roadmap
 
-## 🚀 Future Improvements
-
-- Build a complete Machine Learning Pipeline.
-- Add Logistic Regression.
-- Add Random Forest.
-- Perform model evaluation.
-- Improve feature selection.
-- Add model comparison.
+- [ ] Stratified train/test split
+- [ ] Leakage-safe end-to-end `Pipeline`
+- [ ] Logistic Regression baseline
+- [ ] Random Forest and model comparison
+- [ ] Evaluation with Recall, F1 and ROC-AUC
+- [ ] Class imbalance handling
+- [ ] Feature selection
 
 ## 👨‍💻 Author
 
-**Mukesh Kote**
-
-Data Science & AIML Student
-
----
+**Mukesh Kote**, Data Science & AIML Student
 
 <div align="center">
 
-**Thank You for Visiting My Project!**
+⭐ **If you found this project useful, consider giving it a star!**
 
 </div>
