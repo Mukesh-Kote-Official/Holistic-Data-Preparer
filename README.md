@@ -11,7 +11,7 @@
 
 **Raw customer data (3,000 × 15) → numeric, gap-free dataset (3,000 × 42)**
 
-[Overview](#-overview) • [Data](#-dataset) • [Pipeline](#-pipeline) • [Results](#-key-results) • [Visuals](#-visualizations) • [Run](#%EF%B8%8F-how-to-run) • [Roadmap](#-roadmap)
+[Overview](#-overview) • [Data](#-dataset) • [Architecture](#%EF%B8%8F-project-architecture) • [Pipeline](#-pipeline) • [Results](#-key-results) • [Visuals](#-visualizations) • [Run](#%EF%B8%8F-how-to-run) • [Roadmap](#-roadmap)
 
 </div>
 
@@ -55,6 +55,16 @@ The dataset is synthetic and intended for educational use.
 | `gender` | 138 | 4.6 |
 
 Dropping every incomplete row would leave only 2,175 of 3,000 rows, so values are imputed instead.
+
+## 🗺️ Project Architecture
+
+<div align="center">
+
+[![Architecture diagram of mukesh-kote-official/holistic-data-preparer](https://gitdiagram.com/mukesh-kote-official/holistic-data-preparer/diagram.png)](https://gitdiagram.com/mukesh-kote-official/holistic-data-preparer?utm_source=readme&utm_medium=picture)
+
+*Overview of the notebook stages (generated with GitDiagram). For the exact execution order, see the pipeline below.*
+
+</div>
 
 ## 🔄 Pipeline
 
