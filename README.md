@@ -9,6 +9,15 @@
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-ML-orange)
 ![Jupyter](https://img.shields.io/badge/Jupyter-Notebook-orange)
 
+
+## 🎥 Project Video
+
+[![Watch the project video](https://img.youtube.com/vi/O5Ymkmq_4fc/hqdefault.jpg)](https://youtu.be/O5Ymkmq_4fc)
+
+▶️ **[Watch the video on YouTube](https://youtu.be/O5Ymkmq_4fc)**
+
+
+
 **Raw customer data (3,000 × 15) → numeric, gap-free dataset (3,000 × 42)**
 
 [Overview](#-overview) • [Data](#-dataset) • [Architecture](#%EF%B8%8F-project-architecture) • [Pipeline](#-pipeline) • [Results](#-key-results) • [Visuals](#-visualizations) • [Run](#%EF%B8%8F-how-to-run) • [Roadmap](#-roadmap)
